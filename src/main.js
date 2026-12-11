@@ -14,7 +14,10 @@ function webglOK() {
 
 // ---------- scroll position as a stage number, 0 to 4 ----------
 let tops = [];
-function measure() { tops = stages.map((s) => s.offsetTop); tops[tops.length - 1] = Math.max(tops[tops.length - 1], root.scrollHeight - innerHeight); }
+function measure() {
+  tops = stages.map((s) => s.offsetTop); tops[tops.length - 1] = Math.max(tops[tops.length - 1], root.scrollHeight - innerHeight);
+  if (band) root.style.setProperty('--band-h', `${band.offsetHeight}px`); // the contact copy sits above the footer band
+}
 function stageFromScroll() {
   const y = scrollY;
   for (let i = 0; i < tops.length - 1; i++) {
@@ -53,8 +56,12 @@ async function start() {
     if (s > 0.55 && s < 1.6) {
       labels.forEach((li) => {
         const p = sc.layerEdge(+li.dataset.label, li.dataset.side);
-        const off = li.dataset.side === 'right' ? 28 : -28;
-        li.style.setProperty('--x', `${(p.x + off).toFixed(1)}px`);
+        const right = li.dataset.side === 'right';
+        let x = p.x + (right ? 28 : -28);
+        // keep every label on screen: on narrow screens it slides over the layer's edge
+        const w = li.offsetWidth, pad = 12;
+        x = right ? Math.min(x, innerWidth - w - pad) : Math.max(x, w + pad);
+        li.style.setProperty('--x', `${x.toFixed(1)}px`);
         li.style.setProperty('--y', `${p.y.toFixed(1)}px`);
       });
     }
